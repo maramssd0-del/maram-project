@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة تجميع المركبات الكيميائية</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+      body {
+    /* خلفية مختبر كيميائي */
+    background-image: url('https://l.top4top.io/p_3585kmp9b1.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #fff;
+    min-height: 100vh;
+    padding: 20px;
+    direction: rtl;
+    position: relative;
+}
+
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 95vh;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+        }
+        
+        .game-area {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .compounds-list {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+        }
+        
+        .compounds-list h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+        
+        .compound-item {
+            background: rgba(0, 0, 0, 0.2);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .compound-item:hover {
+            background: rgba(0, 0, 0, 0.4);
+            transform: translateY(-3px);
+        }
+        
+        .compound-item.active {
+            background: rgba(255, 204, 0, 0.3);
+            border: 2px solid #ffcc00;
+        }
+        
+        .compound-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .compound-formula {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        .game-board {
+            flex: 2;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .target-compound {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        
+        .target-name {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #ffcc00;
+        }
+        
+        .target-formula {
+            font-size: 2.5rem;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        .compound-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .compound-image-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .compound-image {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+        
+        .image-placeholder {
+            width: 200px;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ccc;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .compound-usage {
+            flex: 2;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+        
+        .atoms-selection {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .atoms-selection h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffcc00;
+        }
+        
+        .atoms-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+        }
+        
+        .atom-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            width: 130px;
+            margin: 10px;
+        }
+        
+        .atom {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .atom.h {
+            background: #ff5252;
+        }
+        
+        .atom.c {
+            background: #333;
+        }
+        
+        .atom.o {
+            background: #2196f3;
+        }
+        
+        .atom.n {
+            background: #4caf50;
+        }
+        
+        .atom.na {
+            background: #ff9800;
+        }
+        
+        .atom.cl {
+            background: #8bc34a;
+        }
+        
+        .atom.ca {
+            background: #9c27b0;
+        }
+        
+        .atom.f {
+            background: #00bcd4;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            transition: all 0.2s;
+        }
+        
+        .quantity-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .quantity-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .minus-btn {
+            background: #f44336;
+        }
+        
+        .minus-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .plus-btn {
+            background: #4caf50;
+        }
+        
+        .plus-btn:hover {
+            background: #388e3c;
+        }
+        
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .selected-atoms {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .selected-atom {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px 15px;
+            border-radius: 20px;
+            gap: 8px;
+        }
+        
+        .selected-atom .atom {
+            width: 35px;
+            height: 35px;
+            font-size: 1rem;
+            margin-bottom: 0;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .check-btn {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .check-btn:hover {
+            background: #388e3c;
+            transform: translateY(-2px);
+        }
+        
+        .reset-btn {
+            background: #f44336;
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+        
+        .message {
+            font-size: 1.2rem;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .success {
+            background: rgba(76, 175, 80, 0.3);
+            color: #a5d6a7;
+        }
+        
+        .error {
+            background: rgba(244, 67, 54, 0.3);
+            color: #ef9a9a;
+        }
+        
+        .help-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .help-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+        
+        .compounds-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .compounds-table th, .compounds-table td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .compounds-table th {
+            background: rgba(0, 0, 0, 0.3);
+            color: #ffcc00;
+        }
+        
+        .compounds-table tr:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        @media (max-width: 1200px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .compound-info {
+                flex-direction: column;
+            }
+            
+            .compound-image-container {
+                width: 100%;
+            }
+            
+            .atoms-container {
+                gap: 15px;
+            }
+            
+            .atom-control {
+                width: 110px;
+                margin: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>لعبة تجميع المركبات الكيميائية</h1>
+            <p class="subtitle">اختر الذرات وعددها لتكوين المركبات الكيميائية الصحيحة</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="compounds-list">
+                <h2>المركبات الكيميائية</h2>
+                <div id="compounds-container">
+                    <!-- سيتم ملؤها بالمركبات عبر JavaScript -->
+                </div>
+            </div>
+            
+            <div class="game-board">
+                <div class="target-compound">
+                    <div class="target-name">اختر مركبًا من القائمة</div>
+                    <div class="target-formula">?</div>
+                </div>
+                
+                <div class="compound-info">
+                    <div class="compound-image-container">
+                        <div class="image-placeholder" id="image-placeholder">صورة المركب</div>
+                        <img class="compound-image" id="compound-image" src="" alt="صورة المركب" style="display: none;">
+                    </div>
+                    <div class="compound-usage" id="compound-usage">سيظهر هنا وصف للمركب واستخداماته بعد اختياره</div>
+                </div>
+                
+                <div class="atoms-selection">
+                    <h3>اختر الذرات وعددها</h3>
+                    <div class="atoms-container" id="atoms-container">
+                        <!-- الذرات ستضاف هنا عبر JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="selected-atoms" id="selected-atoms">
+                    <p>لم يتم اختيار أي ذرات بعد</p>
+                </div>
+                
+                <div class="message" id="message">ابدأ بتجميع المركب الكيميائي</div>
+                
+                <div class="controls">
+                    <button class="check-btn" id="check-btn">تحقق من التركيبة</button>
+                    <button class="reset-btn" id="reset-btn">إعادة تعيين</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="help-section" id="help-section">
+            <h2>دليل المركبات الكيميائية</h2>
+            <table class="compounds-table">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الصيغة الكيميائية</th>
+                        <th>الاستخدام</th>
+                    </tr>
+                </thead>
+                <tbody id="compounds-table-body">
+                    <!-- سيتم ملؤها عبر JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المركبات الكيميائية مع صور معبرة وواضحة
+        const compounds = [
+            {
+                name: "الماء",
+                formula: "H₂O",
+                atoms: {"H": 2, "O": 1},
+                image: "https://e.top4top.io/p_3585i6jx310.png",
+                usage: "الماء هو أساس الحياة، ويشكل حوالي 60% من جسم الإنسان. يستخدم للشرب والطهي والتنظيف والزراعة والصناعة. كما يدخل في تركيب العديد من المنتجات اليومية."
+            },
+            {
+                name: "ثاني أكسيد الكربون",
+                formula: "CO₂",
+                atoms: {"C": 1, "O": 2},
+                image: "https://a.top4top.io/p_3585tegv06.png",
+                usage: "يستخدم في المشروبات الغازية لإضافة الفقاعات، وفي إطفاء الحرائق، وكوسيلة للتبريد (الجليد الجاف). النباتات تستخدمه في عملية البناء الضوئي."
+            },
+            {
+                name: "كربونات الكالسيوم",
+                formula: "CaCO₃",
+                atoms: {"Ca": 1, "C": 1, "O": 3},
+                image: "https://b.top4top.io/p_3585r6bwm7.png",
+                usage: "تستخدم كمضاد للحموضة في المعدة، وكملحق غذائي للكالسيوم، وفي صناعة الأسمنت والطلاء والورق. كما تدخل في تركيب الطباشير والرخام."
+            },
+            {
+                name: "ملح الطعام",
+                formula: "NaCl",
+                atoms: {"Na": 1, "Cl": 1},
+                image: "https://c.top4top.io/p_3585ur7yp8.png",
+                usage: "يستخدم لتتبيل الطعام وحفظه، وفي إذابة الجليد على الطرق في الشتاء. كما يدخل في صناعة الكلور والصودا الكاوية والعديد من المنتجات الكيميائية."
+            },
+            {
+                name: "حمض الستريك",
+                formula: "C₆H₈O₇",
+                atoms: {"C": 6, "H": 8, "O": 7},
+                image: "https://d.top4top.io/p_35857jlay9.png",
+                usage: "يستخدم كمواد حافظة في المربيات والعصائر، وكمنكه في الحلويات والمشروبات، وكعامل تنظيف في منتجات العناية المنزلية لإزالة البقع والعسر."
+            },
+            {
+                name: "السكروز",
+                formula: "C₁₂H₂₂O₁₁",
+                atoms: {"C": 12, "H": 22, "O": 11},
+                image: "https://i.top4top.io/p_3585rdi3q2.png",
+                usage: "هو سكر المائدة المستخدم لتحلية الطعام والشراب. يدخل في صناعة الحلويات والعصائر والمربى، ويعمل كمادة حافظة في بعض الأطعمة."
+            },
+            {
+                name: "الإيثانول",
+                formula: "C₂H₅OH",
+                atoms: {"C": 2, "H": 6, "O": 1},
+                image: "https://j.top4top.io/p_3585o76zu3.png",
+                usage:  "يستخدم كمطهر طبي (كحول 70%)، وكوقود حيوي، وكمذيب في العطور والأدوية والمنتجات الكيميائية."
+            },
+            {
+                name: "حمض الخليك",
+                formula: "CH₃COOH",
+                atoms: {"C": 2, "H": 4, "O": 2},
+                image: "https://k.top4top.io/p_3585dnqtx4.png",
+                usage: "هو المكون الرئيسي في الخل، ويستخدم في التخليل والطهي. يدخل في صناعة الأصباغ والعطور والمواد اللاصقة والأفلام السينمائية."
+            },
+            {
+                name: "الأسيتون",
+                formula: "C₃H₆O",
+                atoms: {"C": 3, "H": 6, "O": 1},
+                image: "https://a.top4top.io/p_3585calln1.png",
+                usage: "يستخدم كمزيل لطلاء الأظافر، وكمذيب في الصناعات البلاستيكية والدهانات، ولتنظيف وتجفيف الأدوات المخبرية والإلكترونية."
+            },
+            {
+                name: "فلوريد الصوديوم",
+                formula: "NaF",
+                atoms: {"Na": 1, "F": 1},
+                image: "https://b.top4top.io/p_358515rp02.png",
+                usage: "يضاف إلى معاجين الأسنان وغسولات الفم لمقاومة التسوس، وفي فلورة مياه الشرب في بعض المدن، وكمبيد حشري في الزراعة."
+            },
+            {
+                name: "الكافيين",
+                formula: "C₈H₁₀N₄O₂",
+                atoms: {"C": 8, "H": 10, "N": 4, "O": 2},
+                image: "https://l.top4top.io/p_3585h4dul5.png",
+                usage: "منبه للجهاز العصبي يوجد في القهوة والشاي والمشروبات الغازية ومشروبات الطاقة. يدخل في تركيب بعض مسكنات الآلام لتعزيز فعاليتها."
+            },
+            {
+                name: "البروبان",
+                formula: "C₃H₈",
+                atoms: {"C": 3, "H": 8},
+                image: "https://h.top4top.io/p_3585ap58m1.png",
+                usage: "يستخدم كوقود للطهي والتدفئة في المنازل والمخيمات (أسطوانات الغاز)، وكوقود للمركبات، وكمادة أولية في الصناعات البتروكيماوية."
+            }
+        ];
+
+        // العناصر المطلوبة في DOM
+        const compoundsContainer = document.getElementById('compounds-container');
+        const atomsContainer = document.getElementById('atoms-container');
+        const selectedAtoms = document.getElementById('selected-atoms');
+        const targetName = document.querySelector('.target-name');
+        const targetFormula = document.querySelector('.target-formula');
+        const compoundImage = document.getElementById('compound-image');
+        const imagePlaceholder = document.getElementById('image-placeholder');
+        const compoundUsage = document.getElementById('compound-usage');
+        const message = document.getElementById('message');
+        const checkBtn = document.getElementById('check-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const compoundsTableBody = document.getElementById('compounds-table-body');
+
+        let selectedCompound = null;
+        let selectedAtomsCount = {};
+
+        // تهيئة اللعبة
+        function initGame() {
+            renderCompoundsList();
+            renderAtoms();
+            setupEventListeners();
+            renderCompoundsTable();
+            
+            // اختيار أول مركب تلقائياً
+            if (compounds.length > 0) {
+                selectCompound(0);
+                document.querySelector('.compound-item').classList.add('active');
+            }
+        }
+
+        // عرض قائمة المركبات
+        function renderCompoundsList() {
+            compoundsContainer.innerHTML = '';
+            
+            compounds.forEach((compound, index) => {
+                const compoundItem = document.createElement('div');
+                compoundItem.className = 'compound-item';
+                compoundItem.dataset.index = index;
+                
+                compoundItem.innerHTML = `
+                    <div class="compound-name">${compound.name}</div>
+                    <div class="compound-formula">${compound.formula}</div>
+                `;
+                
+                compoundsContainer.appendChild(compoundItem);
+            });
+        }
+
+        // عرض الذرات المتاحة
+        function renderAtoms() {
+            atomsContainer.innerHTML = '';
+            
+            const uniqueAtoms = [...new Set(compounds.flatMap(c => Object.keys(c.atoms)))];
+            
+            uniqueAtoms.forEach(atom => {
+                const atomControl = document.createElement('div');
+                atomControl.className = 'atom-control';
+                
+                atomControl.innerHTML = `
+                    <div class="atom ${atom.toLowerCase()}">${atom}</div>
+                    <div class="quantity-controls">
+                        <button class="quantity-btn minus-btn" data-atom="${atom}">-</button>
+                        <input type="number" class="quantity-input" data-atom="${atom}" value="0" min="0">
+                        <button class="quantity-btn plus-btn" data-atom="${atom}">+</button>
+                    </div>
+                `;
+                
+                atomsContainer.appendChild(atomControl);
+            });
+        }
+
+        // عرض جدول المساعدة
+        function renderCompoundsTable() {
+            compoundsTableBody.innerHTML = '';
+            
+            compounds.forEach(compound => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${compound.name}</td>
+                    <td>${compound.formula}</td>
+                    <td>${compound.usage}</td>
+                `;
+                
+                compoundsTableBody.appendChild(row);
+            });
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // اختيار مركب من القائمة
+            document.querySelectorAll('.compound-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.compound-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    
+                    const index = parseInt(item.dataset.index);
+                    selectCompound(index);
+                });
+            });
+            
+            // أزرار زيادة ونقصان الكمية
+            document.addEventListener('click', (e) => {
+                if (e.target.classList.contains('plus-btn')) {
+                    const atom = e.target.dataset.atom;
+                    const input = document.querySelector(`.quantity-input[data-atom="${atom}"]`);
+                    input.value = parseInt(input.value) + 1;
+                    updateSelectedAtoms(atom, parseInt(input.value));
+                }
+                
+                if (e.target.classList.contains('minus-btn')) {
+                    const atom = e.target.dataset.atom;
+                    const input = document.querySelector(`.quantity-input[data-atom="${atom}"]`);
+                    const newValue = Math.max(0, parseInt(input.value) - 1);
+                    input.value = newValue;
+                    updateSelectedAtoms(atom, newValue);
+                }
+            });
+            
+            // تحديث عند تغيير قيمة الإدخال مباشرة
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('change', () => {
+                    const atom = input.dataset.atom;
+                    const value = Math.max(0, parseInt(input.value) || 0);
+                    input.value = value;
+                    updateSelectedAtoms(atom, value);
+                });
+            });
+            
+            // زر التحقق
+            checkBtn.addEventListener('click', checkCompound);
+            
+            // زر إعادة التعيين
+            resetBtn.addEventListener('click', resetSelection);
+        }
+
+        // اختيار مركب
+        function selectCompound(index) {
+            selectedCompound = compounds[index];
+            targetName.textContent = selectedCompound.name;
+            targetFormula.textContent = selectedCompound.formula;
+            
+            // عرض صورة المركب
+            if (selectedCompound.image) {
+                compoundImage.src = selectedCompound.image;
+                compoundImage.alt = selectedCompound.name;
+                compoundImage.style.display = 'block';
+                imagePlaceholder.style.display = 'none';
+            } else {
+                compoundImage.style.display = 'none';
+                imagePlaceholder.style.display = 'flex';
+                imagePlaceholder.textContent = selectedCompound.name;
+            }
+            
+            compoundUsage.textContent = selectedCompound.usage;
+            message.textContent = `قم بتجميع ${selectedCompound.name} (${selectedCompound.formula})`;
+            message.className = 'message';
+            resetSelection();
+        }
+
+        // تحديث الذرات المختارة
+        function updateSelectedAtoms(atom, count) {
+            if (count > 0) {
+                selectedAtomsCount[atom] = count;
+            } else {
+                delete selectedAtomsCount[atom];
+            }
+            
+            updateSelectedAtomsDisplay();
+        }
+
+        // تحديث عرض الذرات المختارة
+        function updateSelectedAtomsDisplay() {
+            selectedAtoms.innerHTML = '';
+            
+            if (Object.keys(selectedAtomsCount).length === 0) {
+                selectedAtoms.innerHTML = '<p>لم يتم اختيار أي ذرات بعد</p>';
+                return;
+            }
+            
+            for (const [atom, count] of Object.entries(selectedAtomsCount)) {
+                const selectedAtom = document.createElement('div');
+                selectedAtom.className = 'selected-atom';
+                
+                selectedAtom.innerHTML = `
+                    <div class="atom ${atom.toLowerCase()}">${atom}</div>
+                    <span>× ${count}</span>
+                `;
+                
+                selectedAtoms.appendChild(selectedAtom);
+            }
+        }
+
+        // التحقق من صحة المركب
+        function checkCompound() {
+            if (!selectedCompound) {
+                message.textContent = 'يرجى اختيار مركب من القائمة أولاً';
+                message.className = 'message error';
+                return;
+            }
+            
+            // التحقق من أن الذرات المختارة تطابق المركب
+            const requiredAtoms = {...selectedCompound.atoms};
+            const selectedAtomsCopy = {...selectedAtomsCount};
+            
+            // التحقق من أن كل ذرة مطلوبة موجودة وبالعدد الصحيح
+            for (const [atom, count] of Object.entries(requiredAtoms)) {
+                if (!selectedAtomsCopy[atom] || selectedAtomsCopy[atom] !== count) {
+                    message.textContent = 'التركيبة غير صحيحة! حاول مرة أخرى';
+                    message.className = 'message error';
+                    return;
+                }
+                delete selectedAtomsCopy[atom];
+            }
+            
+            // التحقق من عدم وجود ذرات إضافية
+            if (Object.keys(selectedAtomsCopy).length > 0) {
+                message.textContent = 'التركيبة غير صحيحة! حاول مرة أخرى';
+                message.className = 'message error';
+                return;
+            }
+            
+            message.textContent = `مبروك! لقد قمت بتجميع ${selectedCompound.name} بنجاح`;
+            message.className = 'message success';
+        }
+
+        // إعادة تعيين التحديد
+        function resetSelection() {
+            selectedAtomsCount = {};
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.value = 0;
+            });
+            updateSelectedAtomsDisplay();
+            message.textContent = `قم بتجميع ${selectedCompound ? selectedCompound.name : 'المركب'} (${selectedCompound ? selectedCompound.formula : '?'})`;
+            message.className = 'message';
+        }
+
+        // بدء اللعبة
+        initGame();
+    </script>
+</body>
+</html>
